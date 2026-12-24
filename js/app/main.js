@@ -825,8 +825,46 @@ $("#helpBtn").addEventListener("click", showKeys);
 
 /* ---------- keyboard ---------- */
 
+// The plan belongs to this browser only. Keep it separate from map backups and sharing.
+const session = $("#session");
+if (session) {
+  const key = "skatehq.session.v1";
+  const form = $("form", session);
+  const status = $("[role=status]", form);
+  const fields = [...form.querySelectorAll(".sk-task")].map(row => ({
+    name: $('input[type="text"]', row),
+    done: $('input[type="checkbox"]', row),
+  }));
+  const unavailable = () => { status.textContent = "Browser storage unavailable. Changes may be lost on reload."; };
+  try {
+    const saved = JSON.parse(localStorage.getItem(key));
+    if (Array.isArray(saved) && saved.length === fields.length &&
+        saved.every(item => typeof item?.name === "string" && typeof item.done === "boolean")) {
+      fields.forEach(({name, done}, i) => {
+        name.value = saved[i].name.slice(0, name.maxLength);
+        done.checked = saved[i].done;
+      });
+    }
+  } catch {
+    status.textContent = "Could not load this plan. Edit a trick to try saving again.";
+  }
+  function savePlan() {
+    try {
+      localStorage.setItem(key, JSON.stringify(fields.map(({name, done}) => ({
+        name: name.value, done: done.checked,
+      }))));
+      status.textContent = "Plan saved in this browser. Track levels separately on the map.";
+    } catch { unavailable(); }
+  }
+  form.addEventListener("input", savePlan);
+  // Native reset fires before the fields return to their empty defaults.
+  form.addEventListener("reset", () => queueMicrotask(savePlan));
+}
+
 const typing = (e) => e.target.closest?.("input, textarea, select, [contenteditable]");
 document.addEventListener("keydown", (e) => {
+  // Preserve native editing, Escape and Space while the plan covers the map.
+  if (session?.matches(":popover-open") || (e.key === " " && e.target.closest?.(".sk-open"))) return;
   const mod = e.metaKey || e.ctrlKey;
   // A friend's map is on top: nothing should change your map underneath it.
   if (friendView.isOpen) {

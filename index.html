@@ -79,7 +79,7 @@
 <footer class="px-status" id="status" aria-live="polite"></footer>
 <div class="px-toast" id="toast" role="status" aria-live="polite"></div>
 <section id="session" popover aria-labelledby="sk-title">
-  <button type="button" class="sk-close" popovertarget="session" popovertargetaction="hide" aria-label="Close session plan">×</button>
+  <button type="button" class="sk-close" autofocus popovertarget="session" popovertargetaction="hide" aria-label="Close session plan">×</button>
   <small>SKATE HQ &nbsp; / &nbsp; FLATGROUND</small>
   <h2 id="sk-title">Session plan</h2>
   <p>Pick three tricks. Check each one off when you land it. Close this panel to use the map.</p>
@@ -96,7 +96,7 @@
       <input type="checkbox" aria-label="Stretch goal landed">
       <label>03 &nbsp; Stretch goal<input type="text" maxlength="64" placeholder="Manual to pop shove-it"></label>
     </div>
-    <p>This list clears on reload. Set your levels on the map to keep your progress.</p>
+    <p role="status">This plan saves in this browser. Track levels separately on the map.</p>
     <button type="reset">Clear plan</button>
   </form>
 </section>
