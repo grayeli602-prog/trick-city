@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Trick Map">
 <meta name="description" content="Map your flatground skate tricks: Sun, Earth and Moon.">
-<title>Trick Map</title>
+<title>Skate HQ · Trick Map</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
@@ -28,7 +28,10 @@
 </head>
 <body class="px">
 <header class="px-bar">
-  <h1 class="px-title">Trick Map</h1>
+  <div class="sk-brand">
+    <h1 class="px-title"><svg aria-hidden="true" width="33" height="30" viewBox="0 0 36 32" fill="currentColor"><g transform="rotate(-37 18 16)"><rect x="1" y="8" width="34" height="12" rx="6"/><circle cx="9" cy="24" r="2.5"/><circle cx="27" cy="24" r="2.5"/><path stroke="var(--bg)" stroke-width="2" d="M14 8l-4 12M20 8l-4 12M26 8l-4 12"/></g></svg>Skate HQ</h1>
+    <button class="sk-open" type="button" popovertarget="session">Session plan ↗</button>
+  </div>
   <button class="px-search" type="button" id="searchBtn" aria-label="Search tricks and commands">
     <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
     <span>Search tricks or commands</span><kbd id="searchKbd">⌘K</kbd>
@@ -75,6 +78,28 @@
 </div>
 <footer class="px-status" id="status" aria-live="polite"></footer>
 <div class="px-toast" id="toast" role="status" aria-live="polite"></div>
+<section id="session" popover aria-labelledby="sk-title">
+  <button type="button" class="sk-close" autofocus popovertarget="session" popovertargetaction="hide" aria-label="Close session plan">×</button>
+  <small>SKATE HQ &nbsp; / &nbsp; FLATGROUND</small>
+  <h2 id="sk-title">Session plan</h2>
+  <p>Pick three tricks. Check each one off when you land it. Close this panel to use the map.</p>
+  <form autocomplete="off">
+    <div class="sk-task">
+      <input type="checkbox" aria-label="Warm-up landed">
+      <label>01 &nbsp; Warm-up<input type="text" maxlength="64" placeholder="Ollie"></label>
+    </div>
+    <div class="sk-task">
+      <input type="checkbox" aria-label="Main trick landed">
+      <label>02 &nbsp; Main trick<input type="text" maxlength="64" placeholder="Frontside flip"></label>
+    </div>
+    <div class="sk-task">
+      <input type="checkbox" aria-label="Stretch goal landed">
+      <label>03 &nbsp; Stretch goal<input type="text" maxlength="64" placeholder="Manual to pop shove-it"></label>
+    </div>
+    <p role="status">This plan saves in this browser. Track levels separately on the map.</p>
+    <button type="reset">Clear plan</button>
+  </form>
+</section>
 <noscript>Trick Map needs JavaScript turned on.</noscript>
 </body>
 </html>
