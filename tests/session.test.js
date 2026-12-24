@@ -39,7 +39,7 @@ test("plan blocks destructive shortcuts and search, preserving browser key handl
   assert.deepEqual(actions, ["remove", "search"]);
 });
 
-test("all names and checkmarks survive remount, reset survives too", async () => {
+test("all names and checkmarks survive remount, reset saves empty values before native reset", () => {
   const data = new Map([["trickmap", "untouched"]]);
   const storage = {getItem: k => data.get(k) ?? null, setItem: (k,v) => data.set(k,v)};
   const first = mount(storage);
@@ -48,9 +48,9 @@ test("all names and checkmarks survive remount, reset survives too", async () =>
   const next = mount(storage);
   const values = panel => panel.rows.map(r => [r.name.value, r.done.checked]);
   assert.deepEqual(values(next), values(first));
+  // The reset listener still sees the previous input values on a browser click.
   next.events.reset();
-  next.rows.forEach(r => { r.name.value = ""; r.done.checked = false; });
-  await Promise.resolve();
+  assert.deepEqual(values(next), values(first));
   assert.deepEqual(values(mount(storage)), [["",false],["",false],["",false]]);
   assert.equal(data.get("trickmap"), "untouched");
 });

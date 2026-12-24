@@ -848,17 +848,18 @@ if (session) {
   } catch {
     status.textContent = "Could not load this plan. Edit a trick to try saving again.";
   }
-  function savePlan() {
+  function savePlan(clear = false) {
     try {
       localStorage.setItem(key, JSON.stringify(fields.map(({name, done}) => ({
-        name: name.value, done: done.checked,
+        name: clear ? "" : name.value, done: clear ? false : done.checked,
       }))));
       status.textContent = "Plan saved in this browser. Track levels separately on the map.";
     } catch { unavailable(); }
   }
-  form.addEventListener("input", savePlan);
-  // Native reset fires before the fields return to their empty defaults.
-  form.addEventListener("reset", () => queueMicrotask(savePlan));
+  form.addEventListener("input", () => savePlan());
+  // A trusted reset click can run microtasks before the browser clears the fields.
+  // Persist the empty plan directly, even if the page reloads immediately.
+  form.addEventListener("reset", () => savePlan(true));
 }
 
 const typing = (e) => e.target.closest?.("input, textarea, select, [contenteditable]");
