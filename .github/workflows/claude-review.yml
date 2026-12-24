@@ -1,0 +1,43 @@
+name: Claude review status
+# Shows on each ChatGPT pull request whether Claude has reviewed the newest commit.
+# pending = no review of this commit yet, failure = fixes needed, success = ready to merge.
+# It reads the newest review by the repository owner that contains "Reviewed commit: <sha>".
+# Reviews post under the owner's login, so this is a reminder and not proof of who wrote one.
+on:
+  pull_request:
+    types: [opened, reopened, synchronize]
+  pull_request_review:
+    types: [submitted, edited, dismissed]
+permissions:
+  pull-requests: read
+  statuses: write
+concurrency:
+  group: claude-review-${{ github.event.pull_request.number }}
+jobs:
+  status:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          OWNER: ${{ github.repository_owner }}
+          PR: ${{ github.event.pull_request.number }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+          BRANCH: ${{ github.event.pull_request.head.ref }}
+        run: |
+          set -euo pipefail
+          if [[ "$BRANCH" != codex/* ]]; then
+            state=success; text="Not a ChatGPT branch, no review needed"
+          else
+            title=$(gh api --paginate "repos/$REPO/pulls/$PR/reviews?per_page=100" | jq -rs --arg sha "$SHA" --arg owner "$OWNER" '
+              add // [] | map(select(.user.login == $owner and .state != "DISMISSED" and (.body | contains("Reviewed commit: " + $sha))))
+              | sort_by(.submitted_at) | last | .body // "" | split("\n")[0] | rtrimstr("\r")')
+            case "$title" in
+              "") state=pending; text="Waiting for Claude to review the newest commit" ;;
+              "## Claude review: ready to merge"*) state=success; text="Ready to merge" ;;
+              *) state=failure; text="Fixes needed, see Claude's review" ;;
+            esac
+          fi
+          echo "$state: $text"
+          gh api -X POST "repos/$REPO/statuses/$SHA" -f state="$state" -f context="Claude review" -f description="$text"
