@@ -32,7 +32,7 @@ jobs:
           else
             title=$(gh api --paginate "repos/$REPO/pulls/$PR/reviews?per_page=100" | jq -rs --arg sha "$SHA" --arg owner "$OWNER" '
               add // [] | map(select(.user.login == $owner and .state != "DISMISSED" and (.body | contains("Reviewed commit: " + $sha))))
-              | sort_by(.submitted_at) | last | .body // "" | split("\n")[0] | rtrimstr("\r")')
+              | sort_by(.submitted_at) | (last | .body) // "" | gsub("\r"; "") | (split("\n") | first) // ""')
             case "$title" in
               "") state=pending; text="Waiting for Claude to review the newest commit" ;;
               "## Claude review: ready to merge"*) state=success; text="Ready to merge" ;;
